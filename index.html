@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Chat for Notion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .chat-area {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        #prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        #prompt-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response-section {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .response-section.show {
+            display: block;
+        }
+        
+        .response-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+        
+        #response-output {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #1f2937;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .copy-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .instructions {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .instructions h3 {
+            font-size: 16px;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        
+        .instructions li {
+            margin-bottom: 6px;
+        }
+        
+        .instructions a {
+            color: #92400e;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Claude Chat Interface</h1>
+            <p>Generate TikTok scripts, video prompts & more</p>
+        </div>
+        
+        <div class="chat-area">
+            <div class="instructions">
+                <h3>📝 How to Use:</h3>
+                <ol>
+                    <li>Type your prompt below (e.g., "Generate 5 TikTok video ideas about AI tools")</li>
+                    <li>Click "Open in Claude" to send your prompt</li>
+                    <li>Claude.ai will open in a new tab with your prompt ready</li>
+                    <li>Copy Claude's response and paste it back here if needed</li>
+                </ol>
+            </div>
+            
+            <div class="input-section">
+                <label for="prompt-input">Your Prompt:</label>
+                <textarea 
+                    id="prompt-input" 
+                    placeholder="Example: Create 10 TikTok video scripts about productivity hacks. Include hooks, main content, and CTAs for each."
+                ></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="openInClaude()">
+                    🚀 Open in Claude
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    🗑️ Clear
+                </button>
+            </div>
+            
+            <div class="response-section" id="response-section">
+                <div class="response-label">📋 Response (paste Claude's output here):</div>
+                <textarea 
+                    id="response-output" 
+                    style="width: 100%; min-height: 200px; padding: 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 15px;"
+                    placeholder="Paste Claude's response here to save it..."
+                ></textarea>
+                <button class="copy-btn" onclick="copyResponse()">📋 Copy Response</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Made for Notion • Powered by Claude • <span id="timestamp"></span>
+        </div>
+    </div>
+
+    <script>
+        // Show timestamp
+        document.getElementById('timestamp').textContent = new Date().toLocaleDateString();
+        
+        function openInClaude() {
+            const prompt = document.getElementById('prompt-input').value.trim();
+            
+            if (!prompt) {
+                alert('Please enter a prompt first!');
+                return;
+            }
+            
+            // Encode the prompt for URL
+            const encodedPrompt = encodeURIComponent(prompt);
+            
+            // Open Claude.ai with the prompt
+            // Note: Claude.ai doesn't support URL parameters for prompts, so we'll just open it
+            // The user will need to copy-paste the prompt
+            const claudeUrl = 'https://claude.ai/new';
+            
+            // Copy prompt to clipboard automatically
+            navigator.clipboard.writeText(prompt).then(() => {
+                alert('✅ Prompt copied to clipboard!\n\nClaude.ai will open in a new tab.\nPaste your prompt (Ctrl+V / Cmd+V) and chat with Claude.\n\nThen paste the response back here to save it.');
+                
+                // Open Claude in new tab
+                window.open(claudeUrl, '_blank');
+                
+                // Show response section
+                document.getElementById('response-section').classList.add('show');
+            }).catch(err => {
+                alert('Could not copy to clipboard. Please manually copy your prompt.');
+                window.open(claudeUrl, '_blank');
+            });
+        }
+        
+        function clearAll() {
+            if (confirm('Clear all content?')) {
+                document.getElementById('prompt-input').value = '';
+                document.getElementById('response-output').value = '';
+                document.getElementById('response-section').classList.remove('show');
+            }
+        }
+        
+        function copyResponse() {
+            const response = document.getElementById('response-output').value;
+            
+            if (!response) {
+                alert('No response to copy!');
+                return;
+            }
+            
+            navigator.clipboard.writeText(response).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Could not copy to clipboard');
+            });
+        }
+        
+        // Auto-save to localStorage
+        document.getElementById('prompt-input').addEventListener('input', function() {
+            localStorage.setItem('notion-claude-prompt', this.value);
+        });
+        
+        document.getElementById('response-output').addEventListener('input', function() {
+            localStorage.setItem('notion-claude-response', this.value);
+        });
+        
+        // Load from localStorage
+        window.addEventListener('load', function() {
+            const savedPrompt = localStorage.getItem('notion-claude-prompt');
+            const savedResponse = localStorage.getItem('notion-claude-response');
+            
+            if (savedPrompt) {
+                document.getElementById('prompt-input').value = savedPrompt;
+            }
+            
+            if (savedResponse) {
+                document.getElementById('response-output').value = savedResponse;
+                document.getElementById('response-section').classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>
